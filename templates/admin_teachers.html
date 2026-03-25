@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Faculty Registry | Academic Oversight{% endblock %}
+
+{% block content %}
+<div style="max-width: 1000px; margin: 40px auto; padding: 0 20px;">
+
+    <!-- Header -->
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 40px; border-bottom: 2px solid var(--text-primary); padding-bottom: 20px;"
+        class="reveal">
+        <div>
+            <p
+                style="font-family: 'Inter', sans-serif; font-size: 0.75rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;">
+                Teachers</p>
+            <h2 style="font-size: 2.2rem;">Teachers</h2>
+        </div>
+        <div style="display: flex; gap: 15px;">
+            <a href="{{ url_for('register') }}" class="btn-primary" style="font-size: 0.85rem;">Add Teacher</a>
+            <a href="{{ url_for('admin_dashboard') }}" class="btn-glass" style="font-size: 0.85rem;">Back</a>
+        </div>
+    </div>
+
+    <!-- Registry Table -->
+    <div class="card-document reveal">
+        <h3 style="margin-bottom: 25px; font-variant: small-caps; letter-spacing: 0.1em;">Active Instructors</h3>
+        <div style="overflow-x: auto;">
+            <table class="premium-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Role</th>
+                        <th>Subjects</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for teacher in teachers %}
+                    <tr>
+                        <td style="font-weight: 700;">{{ teacher.username }}</td>
+                        <td>Academic Faculty</td>
+                        <td>
+                            <span style="font-family: 'Inter', sans-serif; font-weight: 600;">
+                                {{ teacher.subject_count }} Subject{{ 's' if teacher.subject_count != 1 else '' }}
+                            </span>
+                        </td>
+                        <td>
+                            <span
+                                style="display: inline-block; padding: 3px 10px; border: 1px solid var(--border-color); font-size: 0.75rem; text-transform: uppercase; font-weight: 600;">
+                                ACTIVE
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{{ url_for('admin_teacher_profile', teacher_id=teacher.id) }}"
+                                style="color: var(--accent-crimson); text-decoration: none; font-weight: bold; border-bottom: 1px solid var(--accent-crimson);">
+                                View Profile
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 60px; font-style: italic;">No faculty
+                            members currently indexed in the registry.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero reveal">
+    <div class="hero-content">
+        <h1>
+            Academic Precision.<br>
+            Timeless Integrity.
+        </h1>
+        <p>
+            The official evaluation portal of MarkStream, designed for modern institutions with a commitment to
+            professional excellence and academic focus.
+        </p>
+
+        {% if not session.get('user_id') %}
+        <div style="display: flex; gap: 20px;">
+            <a href="{{ url_for('login') }}" class="btn-primary">Login</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="hero-animation-container">
+        <video id="bg-video" autoplay muted loop
+            style="width: 100%; height: 100%; max-width: 600px; max-height: 600px; object-fit: cover; border: none; outline: none; display: block;">
+            <source src="{{ url_for('static', filename='bg.mp4') }}" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+    </div>
+</section>
+
+<!-- Detailed Grid -->
+<section id="features" class="reveal">
+    <div style="margin: 60px 0 30px;">
+        <h2 style="font-size: 2.5rem; letter-spacing: -0.02em;">Institutional Pillars</h2>
+    </div>
+
+    <div class="bento-grid">
+        <!-- Administration -->
+        <div class="bento-item">
+            <span
+                style="font-weight: 700; font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.15em; display: block; margin-bottom: 20px;">Sec.
+                01 / Oversight</span>
+            <h3>Administration</h3>
+            <p>Establish class hierarchies and assign faculty credentials with absolute authoritative control and
+                precise lineage tracking.</p>
+        </div>
+
+        <!-- Faculty -->
+        <div class="bento-item">
+            <span
+                style="font-weight: 700; font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.15em; display: block; margin-bottom: 20px;">Sec.
+                02 / Evaluation</span>
+            <h3>Evaluation</h3>
+            <p>Input marks with modern precision through a streamlined digital ledger designed for faculty focus and
+                academic rigor.</p>
+        </div>
+
+        <!-- Security -->
+        <div class="bento-item">
+            <span
+                style="font-weight: 700; font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.15em; display: block; margin-bottom: 20px;">Sec.
+                03 / Integrity</span>
+            <h3>Security</h3>
+            <p>Role-based cryptographic security ensuring sensitive data remains immutable, isolated, and permanently
+                archived.</p>
+        </div>
+
+        <!-- Reports -->
+        <div class="bento-item">
+            <span
+                style="font-weight: 700; font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.15em; display: block; margin-bottom: 20px;">Sec.
+                04 / Reporting</span>
+            <h3>Synthesis</h3>
+            <p>Generate comprehensive transcripts with automated precision, eliminating error and finalizing academic
+                ledgers.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

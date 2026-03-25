@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Faculty Profile | {{ teacher.username }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 1000px; margin: 40px auto; padding: 0 20px;">
+
+    <!-- Profile Header -->
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 40px; border-bottom: 2px solid var(--text-primary); padding-bottom: 20px;"
+        class="reveal">
+        <div>
+            <p
+                style="font-family: 'Inter', sans-serif; font-size: 0.75rem; color: var(--accent-crimson); font-weight: 700; text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 10px;">
+                FACULTY PROFILE</p>
+            <h2 style="font-size: 3rem;">{{ teacher.username }}</h2>
+            <p style="font-style: italic; color: var(--text-secondary); font-size: 0.95rem;">Academic Staff / Instructor
+                of Record</p>
+        </div>
+        <div style="display: flex; gap: 15px;">
+            <a href="{{ url_for('admin_teachers') }}" class="btn-glass" style="font-size: 0.85rem;">Return to
+                Registry</a>
+        </div>
+    </div>
+
+    <!-- Assigned Subjects Log -->
+    <div class="card-document reveal">
+        <h3 style="margin-bottom: 25px; font-variant: small-caps; letter-spacing: 0.1em;">Teaching Load & Subject Logs
+        </h3>
+        <div style="overflow-x: auto;">
+            <table class="premium-table">
+                <thead>
+                    <tr>
+                        <th>Subject</th>
+                        <th>Class</th>
+                        <th>Term</th>
+                        <th>Classification</th>
+                        <th>Load Status</th>
+                        <th>Operations</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sub in subjects %}
+                    <tr>
+                        <td style="font-weight: 700;">{{ sub.name }}</td>
+                        <td>{{ sub.class }} ({{ sub.year }})</td>
+                        <td>Sem {{ sub.sem }}</td>
+                        <td>
+                            <span style="text-transform: uppercase; font-size: 0.75rem;">{{ sub.subject_type }}</span>
+                        </td>
+                        <td>
+                            {% if sub.is_primary %}
+                            <span
+                                style="font-size: 0.7rem; background: var(--accent-crimson); color: white; padding: 3px 8px; border-radius: 2px; font-weight: 700;">PRIMARY</span>
+                            {% else %}
+                            <span
+                                style="font-size: 0.7rem; border: 1px solid var(--border-color); padding: 2px 7px; color: var(--text-muted);">AUXILIARY</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form id="revoke-form-{{ sub.id }}" method="POST" style="display:inline;">
+                                <input type="hidden" name="action" value="revoke">
+                                <input type="hidden" name="subject_id" value="{{ sub.id }}">
+                                <button type="button"
+                                    onclick="institutionalConfirm('Access Revocation', 'Are you sure you want to instantly remove {{ teacher.username }} from the subject: {{ sub.name }}? The subject and its marks will remain unaffected.', () => document.getElementById('revoke-form-{{ sub.id }}').submit())"
+                                    style="background:none; border:none; color: var(--accent-crimson); cursor:pointer; font-weight: bold; border-bottom: 1px solid var(--accent-crimson); padding: 0; font-size: 0.85rem;">
+                                    Revoke Access
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 60px; font-style: italic;">No subjects
+                            currently assigned to this faculty member.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

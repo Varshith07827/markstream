@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 60px auto; padding: 0 20px;">
+
+    <div class="card-document reveal">
+        <div style="border-bottom: 2px solid var(--accent-crimson); margin-bottom: 40px; padding-bottom: 15px;">
+            <p
+                style="font-family: 'Inter', sans-serif; font-size: 0.75rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;">
+                New Class</p>
+            <h2 style="font-size: 2.2rem;">Add Class</h2>
+        </div>
+
+        <form method="POST">
+            <div style="margin-bottom: 30px;">
+                <label
+                    style="display: block; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 15px;">Name</label>
+                <input type="text" name="class_name" class="premium-input" placeholder="e.g. CS-A" required>
+            </div>
+
+            <div style="margin-bottom: 30px;">
+                <label
+                    style="display: block; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 15px;">Academic
+                    Year</label>
+                <input type="text" name="year" class="premium-input" placeholder="e.g. 2024" required>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 30px;">
+                <div>
+                    <label
+                        style="display: block; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 15px;">Starting
+                        PIN</label>
+                    <input type="number" name="start_pin" class="premium-input" required>
+                </div>
+                <div>
+                    <label
+                        style="display: block; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 15px;">Ending
+                        PIN</label>
+                    <input type="number" name="end_pin" class="premium-input" required>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 30px;">
+                <label
+                    style="display: block; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 15px;">Skip
+                    Numbers (optional)</label>
+                <input type="text" name="skip_numbers" class="premium-input" placeholder="e.g. 101, 105-110">
+            </div>
+
+            <div style="margin-bottom: 40px;">
+                <label
+                    style="display: block; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 15px;">Additional
+                    PINs/Ranges (optional)</label>
+                <input type="text" name="additional_numbers" class="premium-input" placeholder="e.g. 201, 205-210">
+            </div>
+
+            <div style="display: flex; gap: 20px;">
+                <button type="submit" class="btn-primary" style="flex: 1;">Add Class</button>
+                <a href="{{ url_for('admin_classes') }}" class="btn-glass"
+                    style="flex: 1; text-align: center;">Cancel</a>
+            </div>
+        </form>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 60px auto; padding: 0 20px;">
+
+    <div class="card-document reveal">
+        <div style="border-bottom: 2px solid var(--accent-crimson); margin-bottom: 40px; padding-bottom: 15px;">
+            <p
+                style="font-family: 'Inter', sans-serif; font-size: 0.75rem; color: var(--accent-crimson); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;">
+                MODULE R-99: DATA COMPILATION</p>
+            <h2 style="font-size: 2.2rem;">Transcript Generation</h2>
+        </div>
+
+        <form method="POST">
+            <div style="margin-bottom: 30px;">
+                <label
+                    style="display: block; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 15px;">Select
+                    Class Registry</label>
+                <select name="class_id" class="premium-input" id="class_select" onchange="updateSemesterOptions()" required style="appearance: none;">
+                    <option value="">-- Select Class --</option>
+                    {% for cls in classes %}
+                    <option value="{{ cls.id }}" data-semesters="{{ cls.available_sems|tojson|safe }}">{{ cls.name }} ({{ cls.year }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div style="margin-bottom: 30px;">
+                <label
+                    style="display: block; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 15px;">Semester
+                    Term</label>
+                <select name="sem" class="premium-input" id="sem_select" required style="appearance: none;">
+                    <option value="">-- Select Semester --</option>
+                </select>
+            </div>
+
+            <div style="margin-bottom: 40px;">
+                <label
+                    style="display: block; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 15px;">Report
+                    Specification</label>
+                <select name="report_type" class="premium-input" style="appearance: none;">
+                    <option value="full">Comprehensive Academic Report</option>
+                    <option value="final">Final Transcript Graduation</option>
+                    <option value="subject">Subject-Wise Consolidated Report</option>
+                </select>
+            </div>
+
+            <div style="margin-bottom: 30px; display: none;" id="subject-block">
+                <label
+                    style="display: block; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 15px;">Subject
+                    Selection</label>
+                <select name="subject_id" class="premium-input" style="appearance: none;" id="subject-select">
+                    {% for sub in subjects %}
+                    <option value="{{ sub.id }}" data-class-id="{{ sub.class_id }}" data-sem="{{ sub.sem }}">{{
+                        sub.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div style="margin-bottom: 40px;">
+                <label
+                    style="display: block; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 15px;">Export
+                    Format</label>
+                <select name="report_format" class="premium-input" style="appearance: none;">
+                    <option value="pdf">PDF</option>
+                    <option value="xlsx">Excel (XLSX)</option>
+                </select>
+            </div>
+
+            <div style="display: flex; gap: 20px;">
+                <button type="submit" class="btn-primary" style="flex: 1;">Compile & Download</button>
+                <a href="{{ url_for('admin_dashboard') }}" class="btn-glass"
+                    style="flex: 1; text-align: center;">Archives</a>
+            </div>
+        </form>
+    </div>
+
+</div>
+
+<script>
+    function updateSemesterOptions() {
+        const classSelect = document.getElementById('class_select');
+        const semSelect = document.getElementById('sem_select');
+        const classOption = classSelect.selectedOptions[0];
+        
+        if (!classOption || !classOption.value) {
+            semSelect.innerHTML = '<option value="">-- Select Semester --</option>';
+            semSelect.disabled = true;
+            return;
+        }
+        
+        const semesters = JSON.parse(classOption.dataset.semesters);
+        const selectedSem = semSelect.value;
+        semSelect.innerHTML = '<option value="">-- Select Semester --</option>';
+        
+        semesters.forEach(sem => {
+            const option = document.createElement('option');
+            option.value = sem;
+            option.textContent = 'Semester ' + sem;
+            semSelect.appendChild(option);
+        });
+        
+        if (selectedSem && semesters.includes(parseInt(selectedSem))) {
+            semSelect.value = selectedSem;
+        } else {
+            semSelect.value = '';
+        }
+        
+        semSelect.disabled = semesters.length === 0;
+        filterSubjects();
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const reportType = document.querySelector('select[name="report_type"]');
+        const classSelect = document.getElementById('class_select');
+        const semSelect = document.getElementById('sem_select');
+        const subjectBlock = document.getElementById('subject-block');
+        const subjectSelect = document.getElementById('subject-select');
+
+        function toggleSubjectBlock() {
+            const isSubject = reportType.value === 'subject';
+            subjectBlock.style.display = isSubject ? 'block' : 'none';
+        }
+
+        function filterSubjects() {
+            if (!subjectSelect) return;
+            const classId = classSelect.value;
+            const sem = semSelect.value;
+            let firstVisible = null;
+            Array.from(subjectSelect.options).forEach(opt => {
+                const matches = opt.getAttribute('data-class-id') === classId && opt.getAttribute('data-sem') === sem;
+                opt.hidden = !matches;
+                if (matches && !firstVisible) {
+                    firstVisible = opt;
+                }
+            });
+            if (firstVisible) {
+                subjectSelect.value = firstVisible.value;
+            }
+        }
+
+        reportType.addEventListener('change', toggleSubjectBlock);
+        classSelect.addEventListener('change', updateSemesterOptions);
+        semSelect.addEventListener('change', filterSubjects);
+
+        toggleSubjectBlock();
+        updateSemesterOptions();
+    });
+</script>
+{% endblock %}

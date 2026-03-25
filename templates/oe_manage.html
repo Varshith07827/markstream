@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+
+{% block title %}OE Management | Academic Oversight{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 60px auto 80px; padding: 0 20px;">
+    <div class="card-document reveal">
+        <div style="border-bottom: 2px solid var(--accent-crimson); margin-bottom: 30px; padding-bottom: 15px;">
+            <p
+                style="font-family: 'Inter', sans-serif; font-size: 0.75rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;">
+                Open Elective</p>
+            <h2 style="font-size: 2rem;">OE Management</h2>
+        </div>
+
+        <form method="POST" style="margin-bottom: 40px;">
+            <input type="hidden" name="action" value="oe_group_create">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                <div>
+                    <label
+                        style="display: block; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 10px;">OE
+                        Name</label>
+                    <input type="text" name="oe_group_name" class="premium-input" placeholder="e.g. OE Batch A"
+                        required>
+                </div>
+                <div>
+                    <label
+                        style="display: block; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 10px;">Semester</label>
+                    <select name="oe_group_sem" class="premium-input" id="oe_sem_select" style="appearance: none;" required>
+                        <option value="">-- Select Semester --</option>
+                    </select>
+                </div>
+            </div>
+            <div style="margin-bottom: 25px;">
+                <label
+                    style="display: block; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 10px;">Select
+                    Classes</label>
+                <div
+                    style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px;">
+                    {% for cls in classes %}
+                    <label style="display: flex; align-items: center; gap: 10px; font-size: 0.9rem;">
+                        <input type="checkbox" name="oe_class_ids" value="{{ cls.id }}" class="oe-class-select" data-semesters="{{ cls.available_sems|tojson|safe }}">
+                        {{ cls.name }} ({{ cls.year }})
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+            <button type="submit" class="btn-primary" style="width: 100%;">Create OE Group</button>
+        </form>
+
+        <script>
+        function updateSemesterOptions() {
+            const checkboxes = document.querySelectorAll('.oe-class-select:checked');
+            const semesterSet = new Set();
+            
+            checkboxes.forEach(cb => {
+                const sems = JSON.parse(cb.dataset.semesters);
+                sems.forEach(sem => semesterSet.add(sem));
+            });
+            
+            const semesterSelect = document.getElementById('oe_sem_select');
+            const selectedValue = semesterSelect.value;
+            semesterSelect.innerHTML = '<option value="">-- Select Semester --</option>';
+            
+            const sortedSemesters = Array.from(semesterSet).sort((a, b) => a - b);
+            sortedSemesters.forEach(sem => {
+                const option = document.createElement('option');
+                option.value = sem;
+                option.textContent = 'Semester ' + sem;
+                semesterSelect.appendChild(option);
+            });
+            
+            if (selectedValue && semesterSet.has(parseInt(selectedValue))) {
+                semesterSelect.value = selectedValue;
+            } else {
+                semesterSelect.value = '';
+            }
+        }
+        
+        document.querySelectorAll('.oe-class-select').forEach(cb => {
+            cb.addEventListener('change', updateSemesterOptions);
+        });
+        </script>
+
+        <div>
+            <h3 style="margin-bottom: 20px; font-variant: small-caps; letter-spacing: 0.1em;">Existing OE Groups</h3>
+            {% for grp in oe_groups %}
+            <div style="border: 1px solid var(--border-color); padding: 20px; margin-bottom: 25px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <div>
+                        <h4 style="margin-bottom: 5px;">{{ grp.name }}</h4>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem;">Sem {{ grp.sem }} &bull;
+                            {{ grp.total_pins }} students</p>
+                    </div>
+                    <div style="font-size: 0.85rem; color: var(--text-muted); text-align: right;">
+                        {% for label in grp.class_labels %}
+                        <div>{{ label }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <form method="POST" style="margin-bottom: 20px; display: grid; grid-template-columns: 1.2fr 0.8fr 1fr auto; gap: 12px;">
+                    <input type="hidden" name="action" value="oe_subject_add">
+                    <input type="hidden" name="oe_group_id" value="{{ grp.id }}">
+                    <input type="text" name="oe_subject_name" class="premium-input" placeholder="New OE Subject"
+                        required>
+                    <select name="oe_subject_type" class="premium-input" style="appearance: none;">
+                        <option value="theory">Theory</option>
+                        <option value="lab">Lab</option>
+                    </select>
+                    <select name="oe_teacher_id" class="premium-input" style="appearance: none;">
+                        <option value="">Assign Later</option>
+                        {% for teacher in teachers %}
+                        <option value="{{ teacher.id }}">{{ teacher.username }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn-primary" style="padding: 10px 16px;">Add</button>
+                </form>
+
+                {% if grp.subjects %}
+                <div style="margin-top: 20px;">
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
+                        {% for sub in grp.subjects %}
+                        <button type="button" class="subject-tab" data-subject-id="{{ sub.id }}" onclick="selectSubject(this, {{ grp.id }})" style="padding: 10px 16px; background-color: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 4px; cursor: pointer; font-size: 0.9rem; transition: all 0.2s;">
+                            {{ sub.name }}
+                            <span style="margin-left: 6px; font-size: 0.75rem; color: var(--text-muted);">{{ sub.assigned_pins|length }}/{{ sub.available_pins|length }}</span>
+                        </button>
+                        {% endfor %}
+                    </div>
+
+                    {% for sub in grp.subjects %}
+                    <div class="subject-panel" data-subject-id="{{ sub.id }}" style="display: none;">
+                        <div style="background-color: var(--bg-secondary); padding: 15px; border-radius: 4px; margin-bottom: 20px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div style="flex: 1;">
+                                    <h4 style="margin: 0 0 5px 0;">{{ sub.name }}</h4>
+                                    <div style="display: flex; align-items: center; gap: 12px; font-size: 0.85rem;">
+                                        <span><strong>{{ sub.subject_type|title }}</strong></span>
+                                        <span>&bull;</span>
+                                        <form method="POST" style="display: flex; align-items: center; gap: 8px; margin: 0;">
+                                            <input type="hidden" name="action" value="oe_teacher_update">
+                                            <input type="hidden" name="oe_subject_id" value="{{ sub.id }}">
+                                            <input type="hidden" name="oe_group_id" value="{{ grp.id }}">
+                                            <select name="oe_teacher_id" class="premium-input" style="appearance: none; font-size: 0.85rem; padding: 4px 8px;">
+                                                {% if sub.teacher_name == "Unassigned" %}
+                                                <option value="">-- Select Teacher --</option>
+                                                {% else %}
+                                                <option value="">-- Change Teacher --</option>
+                                                {% endif %}
+                                                {% for teacher in teachers %}
+                                                <option value="{{ teacher.id }}" {% if sub.teacher_id == teacher.id %}selected{% endif %}>{{ teacher.username }}</option>
+                                                {% endfor %}
+                                            </select>
+                                            <button type="submit" class="btn-primary" style="padding: 4px 10px; font-size: 0.85rem;">Update</button>
+                                        </form>
+                                        <span style="color: var(--text-muted);">{{ sub.teacher_name }}</span>
+                                    </div>
+                                </div>
+                                <div style="text-align: right; font-size: 0.85rem; color: var(--text-muted);">
+                                    <div>Assigned: <strong>{{ sub.assigned_pins|length }} students</strong></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <form method="POST">
+                            <input type="hidden" name="action" value="oe_assign_students">
+                            <input type="hidden" name="oe_group_id" value="{{ grp.id }}">
+                            <input type="hidden" name="oe_subject_id" value="{{ sub.id }}">
+
+                            {% if sub.assigned_pins %}
+                            <div style="margin-bottom: 25px;">
+                                <label style="display: block; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 12px; color: var(--accent-crimson);">
+                                    Already Assigned ({{ sub.assigned_pins|length }})
+                                </label>
+                                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px;">
+                                    {% for opt in sub.available_pins %}
+                                        {% if opt.pin in sub.assigned_pins %}
+                                        <label style="display: flex; align-items: center; gap: 10px; font-size: 0.9rem; cursor: pointer; padding: 8px; background-color: rgba(220, 20, 60, 0.05); border-radius: 4px;">
+                                            <input type="checkbox" name="oe_pins" value="{{ opt.pin }}" checked style="width: 18px; height: 18px; cursor: pointer;">
+                                            {{ opt.label }}
+                                        </label>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% endif %}
+
+                            {% set unassigned_count = (sub.available_pins|length) - (sub.assigned_pins|length) %}
+                            {% if unassigned_count > 0 %}
+                            <div style="margin-bottom: 25px;">
+                                <label style="display: block; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 12px;">
+                                    Unassigned Students ({{ unassigned_count }})
+                                </label>
+                                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px;">
+                                    {% for opt in sub.available_pins %}
+                                        {% if opt.pin not in sub.assigned_pins %}
+                                        <label style="display: flex; align-items: center; gap: 10px; font-size: 0.9rem; cursor: pointer;">
+                                            <input type="checkbox" name="oe_pins" value="{{ opt.pin }}" style="width: 18px; height: 18px; cursor: pointer;">
+                                            {{ opt.label }}
+                                        </label>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% endif %}
+
+                            {% if not sub.available_pins %}
+                            <div style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">No students available in this OE group.</div>
+                            {% endif %}
+
+                            <button type="submit" class="btn-primary" style="padding: 10px 20px;">Save Assignments</button>
+                        </form>
+                    </div>
+                    {% endfor %}
+                </div>
+                <script>
+                function selectSubject(btn, groupId) {
+                    const subjectId = btn.dataset.subjectId;
+                    
+                    // Hide all panels
+                    document.querySelectorAll('.subject-panel').forEach(p => p.style.display = 'none');
+                    
+                    // Deselect all tabs
+                    document.querySelectorAll('.subject-tab').forEach(t => {
+                        t.style.backgroundColor = 'var(--bg-secondary)';
+                        t.style.borderColor = 'var(--border-color)';
+                        t.style.color = 'var(--text-primary)';
+                    });
+                    
+                    // Show selected panel
+                    document.querySelector(`.subject-panel[data-subject-id="${subjectId}"]`).style.display = 'block';
+                    
+                    // Highlight selected tab
+                    btn.style.backgroundColor = 'var(--accent-crimson)';
+                    btn.style.borderColor = 'var(--accent-crimson)';
+                    btn.style.color = 'white';
+                }
+                
+                // Auto-select first subject
+                window.addEventListener('load', () => {
+                    const firstTab = document.querySelector('.subject-tab');
+                    if (firstTab) firstTab.click();
+                });
+                </script>
+                {% else %}
+                <div style="font-style: italic; color: var(--text-muted); margin-top: 15px;">No OE subjects yet.</div>
+                {% endif %}
+            </div>
+            {% else %}
+            <div style="text-align: center; padding: 30px; font-style: italic; color: var(--text-muted);">
+                No OE groups created yet.
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

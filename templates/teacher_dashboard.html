@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Subjects Ledger | MarkStream{% endblock %}
+
+{% block content %}
+<div style="max-width: 1200px; margin: 40px auto; padding: 0 20px;">
+
+    <!-- Dashboard Header -->
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 40px; border-bottom: 2px solid var(--text-primary); padding-bottom: 20px;"
+        class="reveal">
+        <div>
+            <p
+                style="font-family: 'Inter', sans-serif; font-size: 0.75rem; color: var(--accent-crimson); font-weight: 700; letter-spacing: 0.15em; margin-bottom: 10px;">
+                Subjects PORTFOLIO</p>
+            <h1 style="font-size: 3rem;">Personal Registry</h1>
+        </div>
+        <div style="text-align: right;">
+            <p style="font-weight: 600; font-size: 1.1rem; color: var(--text-primary);">Instructor: {{
+                session.get('username') }}</p>
+            <p
+                style="font-family: 'Inter', sans-serif; font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">
+                DOCKET #{{ session.get('user_id')|default('N/A') }}</p>
+        </div>
+    </div>
+
+    <div class="reveal reveal-delay-1">
+        <h3 style="margin-bottom: 25px; font-variant: small-caps; letter-spacing: 0.1em; text-align: center;">Assigned
+            Academic Subjects</h3>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 30px;">
+            {% for sub in subjects %}
+            <div class="card-document"
+                style="display: flex; flex-direction: column; justify-content: space-between; min-height: 250px;">
+                <div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+                        <span
+                            style="font-family: 'Inter', sans-serif; font-size: 0.7rem; font-weight: 700; border: 1px solid var(--border-color); padding: 2px 8px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">CURRICULUM
+                            {{ loop.index }}</span>
+                        <span style="font-weight: bold; color: var(--accent-crimson);">
+                            {{ sub.subject_type|upper }}{% if sub.is_oe %} • OE{% endif %}
+                        </span>
+                    </div>
+                    <h2 style="font-size: 1.8rem; margin-bottom: 10px;">{{ sub.name }}</h2>
+                    <p style="color: var(--text-secondary); font-style: italic; margin-bottom: 20px;">{{ sub.class }}
+                        &mdash; {{ sub.year }} (Sem {{ sub.sem }})</p>
+                </div>
+
+                <div
+                    style="border-top: 1px solid var(--border-color); padding-top: 20px; display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-size: 0.85rem; color: var(--text-muted);">Entered: {{ sub.created_at[:10]
+                        }}</span>
+                    <a href="{{ url_for('teacher_marks', subject_id=sub.id) }}" class="btn-primary"
+                        style="font-size: 0.8rem; padding: 10px 20px;">Subjects</a>
+                </div>
+            </div>
+            {% else %}
+            <div class="card-document col-span-full" style="text-align: center; padding: 80px;">
+                <p style="font-style: italic; font-size: 1.25rem;">No academic duties are currently assigned to your
+                    docket.</p>
+                <p style="color: var(--ink-muted); margin-top: 10px;">Please contact the Academic Incharge for course
+                    allocation.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}

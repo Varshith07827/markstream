@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="max-width: 500px; margin: 80px auto; padding: 0 20px;">
+
+    <div class="card-document reveal">
+        <div
+            style="text-align: center; margin-bottom: 40px; border-bottom: 2px solid var(--accent-crimson); padding-bottom: 20px;">
+            <h2 style="font-size: 2rem; margin-bottom: 5px;">Credential Verification</h2>
+            <p
+                style="font-size: 0.8rem; letter-spacing: 0.1em; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">
+                AUTHORIZED PERSONNEL ONLY</p>
+        </div>
+
+        <form method="POST">
+            <div style="margin-bottom: 30px;">
+                <label
+                    style="display: block; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 10px;">Username
+                    / Faculty ID</label>
+                <input type="text" name="username" class="premium-input" placeholder="e.g. j_doe_24" required>
+            </div>
+
+            <div style="margin-bottom: 40px;">
+                <label
+                    style="display: block; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 10px;">Access
+                    Key</label>
+                <input type="password" name="password" class="premium-input"
+                    placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" required>
+            </div>
+
+            <button type="submit" class="btn-primary" style="width: 100%;">Validate Identity</button>
+        </form>
+
+        <div style="margin-top: 40px; text-align: center; opacity: 0.2;">
+            <ion-icon name="finger-print-outline" style="font-size: 2rem; color: var(--text-primary);"></ion-icon>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

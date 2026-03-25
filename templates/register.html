@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 80px auto; padding: 0 20px;">
+
+    <div class="card-document reveal">
+        <div
+            style="text-align: center; margin-bottom: 40px; border-bottom: 2px solid var(--accent-crimson); padding-bottom: 20px;">
+            <h2 style="font-size: 2rem; margin-bottom: 5px;">Register Teacher</h2>
+        </div>
+
+        <form method="POST">
+            <div style="margin-bottom: 30px;">
+                <label
+                    style="display: block; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 10px;">Faculty
+                    Full Name</label>
+                <input type="text" id="full_name" name="full_name" class="premium-input" placeholder="e.g. John Smith"
+                    required>
+                <p id="name-hint"
+                    style="font-size: 0.75rem; color: var(--accent-crimson); margin-top: 5px; display: none;">
+                    * Name must have at least 4 letters for password generation.
+                </p>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 30px;">
+                <div>
+                    <label
+                        style="display: block; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 10px;">Preferred
+                        Username</label>
+                    <input type="text" name="username" class="premium-input" placeholder="j_smith" required>
+                </div>
+                <div>
+                    <label
+                        style="display: block; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 10px;">Institutional
+                        Role</label>
+                    <div style="position: relative;">
+                        <select name="role" class="premium-input" style="cursor: pointer; appearance: none;">
+                            <option value="teacher">Faculty Member</option>
+                            <option value="admin">Academic Incharge</option>
+                        </select>
+                        <ion-icon name="chevron-down-outline"
+                            style="position: absolute; right: 0; bottom: 15px; pointer-events: none;"></ion-icon>
+                    </div>
+                </div>
+            </div>
+
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 30px; font-style: italic;">
+                * Password will be automatically generated as: [First 4 letters of name]1234
+            </p>
+
+            <button type="submit" id="submit-btn" class="btn-primary" style="width: 100%;">Register Teacher</button>
+        </form>
+
+        <script>
+            const nameInput = document.getElementById('full_name');
+            const nameHint = document.getElementById('name-hint');
+            const submitBtn = document.getElementById('submit-btn');
+
+            nameInput.addEventListener('input', () => {
+                const cleanName = nameInput.value.replace(/[^a-zA-Z]/g, '');
+                if (cleanName.length < 4 && cleanName.length > 0) {
+                    nameHint.style.display = 'block';
+                    submitBtn.style.opacity = '0.5';
+                    submitBtn.style.pointerEvents = 'none';
+                } else {
+                    nameHint.style.display = 'none';
+                    submitBtn.style.opacity = '1';
+                    submitBtn.style.pointerEvents = 'auto';
+                }
+            });
+        </script>
+
+        <div style="margin-top: 40px; text-align: center; opacity: 0.2;">
+            <div style="border-top: 1px solid var(--border-color); width: 60%; margin: 0 auto 10px;"></div>
+            <p style="font-style: italic; font-size: 0.9rem;">By submitting, you
+                pledge to maintain academic integrity.</p>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 60px auto; padding: 0 20px;">
+
+    <div class="card-document reveal">
+        <div style="border-bottom: 2px solid var(--accent-crimson); margin-bottom: 40px; padding-bottom: 15px;">
+            <p
+                style="font-family: 'Inter', sans-serif; font-size: 0.75rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;">
+                New Subject</p>
+            <h2 style="font-size: 2.2rem;">Add Subject</h2>
+        </div>
+
+        <form method="POST" id="standard-subject-form">
+            <div style="margin-bottom: 25px;">
+                <label
+                    style="display: block; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 15px;">Subject
+                    Type</label>
+                <select name="subject_type" class="premium-input" style="appearance: none;">
+                    <option value="theory">Theory Paper</option>
+                    <option value="lab">Laboratory Work</option>
+                </select>
+            </div>
+
+            <div>
+                <div style="margin-bottom: 30px;">
+                    <label
+                        style="display: block; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 15px;">Subject
+                        Name</label>
+                    <input type="text" name="subject_name" class="premium-input" placeholder="e.g. Database Systems"
+                        required>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 30px;">
+                    <div>
+                        <label
+                            style="display: block; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 15px;">Associated
+                            Class</label>
+                        <select name="class_id" class="premium-input" required style="appearance: none;">
+                            {% for cls in classes %}
+                            <option value="{{ cls.id }}">{{ cls.name }} ({{ cls.year }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label
+                            style="display: block; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 15px;">Semester
+                            Term</label>
+                        <input type="number" name="sem" class="premium-input" min="1" max="8" required>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 40px;">
+                    <div>
+                        <label
+                            style="display: block; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 15px;">Assigned
+                            Evaluator</label>
+                        <select name="teacher_id" class="premium-input" style="appearance: none;">
+                            <option value="">Decline Assignment (Assign Later)</option>
+                            {% for teacher in teachers %}
+                            <option value="{{ teacher.id }}">{{ teacher.username }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div style="display: flex; align-items: flex-end;">
+                        <div style="font-size: 0.85rem; color: var(--text-muted);">
+                            For Open Elective, use the separate OE Management page.
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 20px;">
+                    <button type="submit" class="btn-primary" style="flex: 1;">Add Subject</button>
+                    <a href="{{ url_for('admin_subjects') }}" class="btn-glass"
+                        style="flex: 1; text-align: center;">Cancel</a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+</div>
+{% endblock %}

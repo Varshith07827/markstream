@@ -1,0 +1,278 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="max-width: 1200px; margin: 40px auto; padding: 0 20px;">
+
+    <div
+        style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 40px; border-bottom: 2px solid var(--text-primary); padding-bottom: 20px;">
+        <div>
+            <p
+                style="font-family: 'Inter', sans-serif; font-size: 0.75rem; color: var(--accent-crimson); font-weight: 700; text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 10px;">
+                Access Control</p>
+            <h1 style="font-size: 3rem;">{{ subject.name }}</h1>
+            <p style="font-style: italic; color: var(--text-secondary); font-size: 0.95rem;">Records for {{
+                subject.class }} ({{ subject.year }})</p>
+        </div>
+        <div>
+            <a href="{{ url_for('admin_dashboard') }}" class="btn-glass">Back</a>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 350px 1fr; gap: 40px;">
+
+        <!-- Metadata Docket -->
+        <div class="card-document">
+            <h3
+                style="margin-bottom: 20px; font-variant: small-caps; letter-spacing: 0.1em; border-bottom: 1px solid var(--paper-border); padding-bottom: 10px;">
+                Docket Details</h3>
+
+            <div style="margin-bottom: 25px;">
+                <p
+                    style="font-family: 'Inter', sans-serif; font-size: 0.7rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">
+                    SUBJECT CLASSIFICATION</p>
+                <p style="font-size: 1.25rem; font-weight: 700;">{{ subject.name }}</p>
+                <p style="font-size: 0.85rem; color: var(--text-secondary);">{{ subject.subject_type|upper }}</p>
+            </div>
+
+            <div style="margin-bottom: 25px;">
+                <p
+                    style="font-family: 'Inter', sans-serif; font-size: 0.7rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">
+                    ACADEMIC TERM</p>
+                <p style="font-size: 1.25rem; font-weight: 700;">Semester {{ subject.sem }}</p>
+                <p style="font-size: 0.85rem; color: var(--text-secondary);">{{ subject.class }} ({{ subject.year }})
+                </p>
+            </div>
+
+            <div style="border-top: 1px solid var(--paper-border); padding-top: 20px;">
+                <button id="toggle-marks-sidebar" class="btn-primary" style="width: 100%; text-align: center;">
+                    Show Student Marks
+                </button>
+            </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 40px;">
+            <!-- Faculty Access Control -->
+            <div class="card-document">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                    <h3 style="font-variant: small-caps; letter-spacing: 0.1em; margin: 0;">Teachers</h3>
+                    <div style="display: flex; gap: 10px;">
+                        <form method="POST" style="display: flex; gap: 10px; align-items: center;">
+                            <input type="hidden" name="action" value="grant">
+                            <select name="teacher_id" class="premium-input"
+                                style="height: 38px; width: 200px; padding: 0 10px; font-size: 0.85rem;" required>
+                                <option value="" disabled selected>Teacher...</option>
+                                {% for t in available %}
+                                <option value="{{ t.id }}">{{ t.username }}</option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" class="btn-primary"
+                                style="font-size: 0.75rem; padding: 8px 15px;">Add</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table class="premium-table">
+                        <thead>
+                            <tr>
+                                <th>Teacher</th>
+                                <th>Role</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for teacher in allocated %}
+                            <tr>
+                                <td style="font-weight: 700;">
+                                    {{ teacher.username }}
+                                    {% if teacher.id == subject.teacher_id %}
+                                    <span
+                                        style="font-size: 0.65rem; background: var(--accent-crimson); color: white; padding: 2px 6px; margin-left: 10px; border-radius: 2px;">PRIMARY</span>
+                                    {% endif %}
+                                </td>
+                                <td>Instructing Faculty</td>
+                                <td>
+                                    <div style="display: flex; gap: 15px; align-items: center;">
+                                        {% if teacher.id != subject.teacher_id or (allocated|length) > 1 %}
+                                        <form method="POST" style="display:inline;">
+                                            <input type="hidden" name="action" value="revert">
+                                            <input type="hidden" name="teacher_id" value="{{ teacher.id }}">
+                                            <button type="submit"
+                                                style="background:none; border:none; color: var(--text-muted); cursor:pointer; font-size: 0.85rem; padding: 0; font-family: inherit; border-bottom: 1px solid transparent; transition: border-color 0.2s;">
+                                                Remove
+                                            </button>
+                                        </form>
+                                        {% else %}
+                                        <span
+                                            style="font-size: 0.85rem; color: var(--text-muted); font-style: italic;">Primary
+                                            Locked</span>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Records Table (Transcript Excerpt) -->
+            <div class="card-document" id="transcript-section" style="display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                    <h3 style="font-variant: small-caps; letter-spacing: 0.1em; margin: 0;">Transcript Excerpt</h3>
+                    <div style="display: flex; gap: 15px; align-items: center;">
+                        <div style="position: relative;">
+                            <ion-icon name="search-outline"
+                                style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted);"></ion-icon>
+                            <input type="text" id="pin-search" placeholder="Search PIN..." class="premium-input"
+                                style="padding-left: 35px; height: 38px; width: 180px; font-size: 0.85rem;">
+                        </div>
+                        <button id="filter-low" class="btn-glass"
+                            style="font-size: 0.75rem; padding: 8px 15px; border-radius: 4px;">
+                            Show Low Marks Only
+                        </button>
+                    </div>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="premium-table" id="transcript-table">
+                        <thead>
+                            <tr>
+                                <th>PIN</th>
+                                <th>Mid-I (30/20)</th>
+                                <th>Mid-II (30/20)</th>
+                                <th>Assignment</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in rows %}
+                            <tr class="transcript-row">
+                                <td class="pin-cell" style="font-family: 'Inter', sans-serif; font-weight: 700;">{{
+                                    row[1] }}</td>
+                                <td class="mark-cell" data-val="{{ row[2] }}">
+                                    <div style="display: flex; align-items: center; gap: 4px; justify-content: center; font-weight: 600;">
+                                        <span>{{ row[2] }}</span>
+                                        <span style="color: var(--text-muted); font-weight: normal;">/ {{ row[3] }}</span>
+                                    </div>
+                                </td>
+                                <td class="mark-cell" data-val="{{ row[4] }}">
+                                    <div style="display: flex; align-items: center; gap: 4px; justify-content: center; font-weight: 600;">
+                                        <span>{{ row[4] }}</span>
+                                        <span style="color: var(--text-muted); font-weight: normal;">/ {{ row[5] }}</span>
+                                    </div>
+                                </td>
+                                <td class="asm-cell" data-val="{{ row[6] }}" style="text-align: center;">{{ row[6] }}
+                                </td>
+                                <td class="total-cell" data-val="{{ row[7] }}"
+                                    style="font-weight: 800; color: var(--text-primary); text-align: center;">{{
+                                    row[7] }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" style="text-align: center; padding: 40px; font-style: italic;">No
+                                    transcript
+                                    entries found for this subject.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Data Carrier for JS Logic (resolves lint errors) -->
+<div id="data-carrier" style="display:none;" data-auto-show="{{ 'true' if auto_show_marks else 'false' }}"></div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const carrier = document.getElementById('data-carrier');
+        const shouldAutoShow = carrier.getAttribute('data-auto-show') === 'true';
+
+        const searchInput = document.getElementById('pin-search');
+        const filterBtn = document.getElementById('filter-low');
+        const rows = document.querySelectorAll('.transcript-row');
+        const transcriptSection = document.getElementById('transcript-section');
+        const showMarksButtons = document.querySelectorAll('.btn-show-marks');
+        const sidebarToggle = document.getElementById('toggle-marks-sidebar');
+
+        let lowFilterActive = false;
+
+        // Toggle visibility
+        function showTranscript() {
+            transcriptSection.style.display = 'block';
+            transcriptSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        showMarksButtons.forEach(btn => btn.addEventListener('click', showTranscript));
+        sidebarToggle.addEventListener('click', showTranscript);
+
+        if (shouldAutoShow) {
+            showTranscript();
+        }
+
+        // Conditional Styling Logic
+
+        // Conditional Styling Logic
+        function applyStyling() {
+            rows.forEach(row => {
+                const marks = row.querySelectorAll('.mark-cell');
+                const asms = row.querySelectorAll('.asm-cell');
+                const total = row.querySelector('.total-cell');
+
+                marks.forEach(cell => {
+                    const val = parseFloat(cell.getAttribute('data-val'));
+                    if (!isNaN(val) && val < 12) cell.classList.add('mark-low');
+                    else cell.classList.remove('mark-low');
+                });
+
+                asms.forEach(cell => {
+                    const val = parseFloat(cell.getAttribute('data-val'));
+                    if (!isNaN(val) && val < 5) cell.classList.add('mark-low');
+                    else cell.classList.remove('mark-low');
+                });
+
+                const totalVal = parseFloat(total.getAttribute('data-val'));
+                if (!isNaN(totalVal) && totalVal < 8) total.classList.add('mark-low');
+                else total.classList.remove('mark-low');
+            });
+        }
+
+        applyStyling();
+
+        // Search and Filter Logic
+        function updateTable() {
+            const query = searchInput.value.toLowerCase().trim();
+
+            rows.forEach(row => {
+                const pin = row.querySelector('.pin-cell').textContent.toLowerCase();
+                const isMatch = pin.includes(query);
+
+                let isFailing = false;
+                if (lowFilterActive) {
+                    isFailing = row.querySelector('.mark-low') !== null;
+                }
+
+                if (isMatch && (!lowFilterActive || isFailing)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        searchInput.addEventListener('input', updateTable);
+
+        filterBtn.addEventListener('click', function () {
+            lowFilterActive = !lowFilterActive;
+            this.textContent = lowFilterActive ? 'Show All Marks' : 'Show Low Marks Only';
+            this.style.background = lowFilterActive ? 'var(--accent-crimson)' : 'transparent';
+            this.style.color = lowFilterActive ? '#ffffff' : 'var(--text-primary)';
+            updateTable();
+        });
+    });
+</script>
+{% endblock %}

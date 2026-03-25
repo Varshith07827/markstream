@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MarkStream | Institutional Ledger{% endblock %}</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='icon.png') }}">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <!-- Icons -->
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+</head>
+
+<body>
+
+    <!-- Navigation - Institutional Header -->
+    <header class="nav-glass-full">
+        <a href="{{ url_for('index') }}" class="nav-brand">
+            <img src="{{ url_for('static', filename='icon.png') }}" alt="Logo"
+                style="height: 50px; vertical-align: middle; margin-right: 15px;">
+            MARKSTREAM
+        </a>
+
+        <nav class="nav-links">
+            <a href="{{ url_for('index') }}" class="nav-link">Home</a>
+            {% if session.get('user_id') %}
+            {% if session.get('role') == 'admin' %}
+            <a href="{{ url_for('admin_dashboard') }}" class="nav-link">Available Marksheets</a>
+            {% else %}
+            <a href="{{ url_for('teacher_dashboard') }}" class="nav-link">Subjects</a>
+            {% endif %}
+            <a href="{{ url_for('logout') }}" class="nav-link">Exit</a>
+            <a href="{{ url_for('change_password') }}" class="nav-link" style="font-size: 0.8rem;">Change Password</a>
+            {% else %}
+            <a href="{{ url_for('login') }}" class="nav-link">Login</a>
+            {% endif %}
+            <button id="theme-toggle" class="theme-toggle" aria-label="Toggle Dark Mode">
+                <ion-icon name="moon-outline" id="theme-icon"></ion-icon>
+            </button>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Data Carrier for Institutional Notices (resolves lint errors) -->
+        <div id="flash-carrier" style="display:none;">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+            <div data-category="{{ category }}" data-message="{{ message }}"></div>
+            {% endfor %}
+            {% endwith %}
+        </div>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const carrier = document.getElementById('flash-carrier');
+                const messages = carrier.querySelectorAll('div');
+                messages.forEach(msg => {
+                    const category = msg.getAttribute('data-category');
+                    const text = msg.getAttribute('data-message');
+                    if (category === 'success') {
+                        showPremiumModal("Success", text);
+                    } else if (category === 'danger') {
+                        showPremiumModal("Alert", text);
+                    } else {
+                        showPremiumModal("Notice", text);
+                    }
+                });
+            });
+        </script>
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Premium Modal - Institutional Notification Overlay -->
+    <div id="premium-modal" class="modal-overlay">
+        <div class="modal-premium">
+            <h2 class="modal-title" id="modal-title">Notice</h2>
+            <div class="modal-body" id="modal-body">
+                <!-- Injected via JavaScript -->
+            </div>
+            <div class="modal-footer" id="modal-footer">
+                <button id="modal-cancel" class="btn-glass" style="margin-right: 15px; display: none;">Cancel</button>
+                <button id="modal-ok" class="btn-primary">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let modalConfirmCallback = null;
+
+        function showPremiumModal(title, body, isConfirm = false, onConfirm = null) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-body').innerText = body;
+
+            const cancelBtn = document.getElementById('modal-cancel');
+            const okBtn = document.getElementById('modal-ok');
+
+            if (isConfirm) {
+                cancelBtn.style.display = 'block';
+                okBtn.textContent = 'Confirm Action';
+                modalConfirmCallback = onConfirm;
+            } else {
+                cancelBtn.style.display = 'none';
+                okBtn.textContent = 'OK';
+                modalConfirmCallback = null;
+            }
+
+            document.getElementById('premium-modal').classList.add('active');
+        }
+
+        function closePremiumModal() {
+            document.getElementById('premium-modal').classList.remove('active');
+        }
+
+        function handleModalOk() {
+            if (modalConfirmCallback) {
+                modalConfirmCallback();
+            }
+            closePremiumModal();
+        }
+
+        // Initialize modal handlers
+        document.getElementById('modal-ok').onclick = handleModalOk;
+        document.getElementById('modal-cancel').onclick = closePremiumModal;
+
+        // Global Helper for confirmations
+        function institutionalConfirm(title, message, onConfirm) {
+            showPremiumModal(title, message, true, onConfirm);
+        }
+    </script>
+
+    <!-- Footer - Institutional Block -->
+    <footer>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px;">
+            <div>
+                <h2 style="color: #ffffff; font-size: 1.5rem; margin-bottom: 20px;">MARKSTREAM</h2>
+                <p style="color: #cccccc; font-size: 0.9rem;">
+                    Excellence in academic evaluation and institutional integrity.
+                </p>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                <span
+                    style="font-weight: 700; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.15em; color: var(--accent-crimson);">System</span>
+                <a href="#" class="nav-link">Academic Archives</a>
+                <a href="#" class="nav-link">Institutional Regulations</a>
+                <a href="#" class="nav-link">Faculty Support Desk</a>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                <span
+                    style="font-weight: 700; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.15em; color: var(--accent-crimson);">Office
+                    of the Registrar</span>
+                <p style="font-size: 0.8rem; color: #888888;">Est. 2026 &bull; Timeless Integrity.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

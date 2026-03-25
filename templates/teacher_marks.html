@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="max-width: 1400px; margin: 40px auto; padding: 0 20px;">
+
+    <div
+        style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 30px; border-bottom: 2px solid var(--text-primary); padding-bottom: 20px;">
+        <div>
+            <p
+                style="font-family: 'Inter', sans-serif; font-size: 0.75rem; color: var(--accent-crimson); font-weight: 700; letter-spacing: 0.15em; margin-bottom: 5px;">
+                DOCKET T-701: MARKS ENTRY WORKSHEET</p>
+            <h1 style="font-size: 2.5rem;">Evaluation Entry</h1>
+            <p style="font-style: italic; color: var(--text-secondary); font-size: 0.95rem;">Class: {{ subject.class }}
+                &bull; Subject: {{ subject.name }}</p>
+        </div>
+        <div style="display: flex; gap: 15px;">
+            <button type="button" id="filter-low" class="btn-glass" style="font-size: 0.85rem;">
+                Show Low Marks Only
+            </button>
+            <a href="{{ url_for('teacher_dashboard') }}" class="btn-glass" style="font-size: 0.85rem;">Go Back</a>
+            <button type="submit" form="marksForm" class="btn-primary" style="font-size: 0.85rem;">Commit to
+                Ledger</button>
+        </div>
+    </div>
+
+    <div class="card-document">
+        <form method="POST" id="marksForm">
+            <div style="overflow-x: auto;">
+                <table class="premium-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 80px; text-align: center;">Serial</th>
+                            <th style="min-width: 200px;">Assigned PIN</th>
+                            <th style="width: 180px; text-align: center;">Mid-I (30 / 20)</th>
+                            <th style="width: 180px; text-align: center;">Mid-II (30 / 20)</th>
+                            <th style="width: 140px; text-align: center;">Assignment (10)</th>
+                            <th style="width: 120px; text-align: center;">Aggregate</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in rows %}
+                        <tr class="marks-row">
+                            <td
+                                style="text-align: center; color: var(--text-muted); font-family: 'Inter', sans-serif; font-size: 0.85rem; font-weight: 600;">
+                                {{ "%02d"|format(loop.index) }}</td>
+                            <td>
+                                <input type="text" name="pin" value="{{ row[1] }}" class="premium-input"
+                                    style="border: none; font-weight: 700; background: transparent; padding: 0;"
+                                    readonly>
+                            </td>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 12px; justify-content: center;">
+                                    <input type="number" name="mid_1" value="{{ row[2] }}"
+                                        class="premium-input mid-input" min="0" max="30" step="0.5"
+                                        style="text-align: center; width: 70px;">
+                                    <span class="scaled-badge mid-1-scaled">{{ row[3] }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 12px; justify-content: center;">
+                                    <input type="number" name="mid_2" value="{{ row[4] }}"
+                                        class="premium-input mid-input" min="0" max="30" step="0.5"
+                                        style="text-align: center; width: 70px;">
+                                    <span class="scaled-badge mid-2-scaled">{{ row[5] }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div style="display: flex; justify-content: center;">
+                                    <input type="number" name="assignment" value="{{ row[6] }}" min="0" max="10"
+                                        step="0.5" class="premium-input assignment-input"
+                                        style="text-align: center; width: 80px;">
+                                </div>
+                            </td>
+                            <td class="aggregate-cell"
+                                style="text-align: center; font-weight: 800; color: var(--text-primary); font-family: 'Inter', sans-serif;">
+                                {{ row[7] }}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" style="text-align: center; padding: 60px; font-style: italic;">No student
+                                data available for this evaluation docket.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </form>
+    </div>
+
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const tableBody = document.querySelector('tbody');
+        const rows = document.querySelectorAll('tbody tr.marks-row');
+        const filterBtn = document.getElementById('filter-low');
+        const marksForm = document.getElementById('marksForm');
+        let lowFilterActive = false;
+
+        function updateRowVisibility(row) {
+            if (!lowFilterActive) {
+                row.style.display = '';
+                return;
+            }
+            const hasLow = row.querySelector('.mark-low') !== null;
+            row.style.display = hasLow ? '' : 'none';
+        }
+
+        function updateStyling(row) {
+            const mid1Input = row.querySelector('input[name="mid_1"]');
+            const mid2Input = row.querySelector('input[name="mid_2"]');
+            const asmInput = row.querySelector('input[name="assignment"]');
+            const aggregateCell = row.querySelector('.aggregate-cell');
+
+            let m1 = parseFloat(mid1Input.value) || 0;
+            let m2 = parseFloat(mid2Input.value) || 0;
+            let a = parseFloat(asmInput.value) || 0;
+            const agg = parseFloat(aggregateCell.textContent) || 0;
+
+            // Apply red color if below threshold
+            if (mid1Input.value !== "" && m1 < 12) mid1Input.classList.add('mark-low');
+            else mid1Input.classList.remove('mark-low');
+
+            if (mid2Input.value !== "" && m2 < 12) mid2Input.classList.add('mark-low');
+            else mid2Input.classList.remove('mark-low');
+
+            if (asmInput.value !== "" && a < 5) asmInput.classList.add('mark-low');
+            else asmInput.classList.remove('mark-low');
+
+            if (agg < 12 && aggregateCell.textContent.trim() !== "") aggregateCell.classList.add('mark-low');
+            else aggregateCell.classList.remove('mark-low');
+
+            // Only update visibility if filter is active
+            if (lowFilterActive) {
+                updateRowVisibility(row);
+            }
+        }
+
+        function calculateRowAggregate(row) {
+            const mid1Input = row.querySelector('input[name="mid_1"]');
+            const mid2Input = row.querySelector('input[name="mid_2"]');
+            const asmInput = row.querySelector('input[name="assignment"]');
+
+            const mid1 = parseFloat(mid1Input.value) || 0;
+            const mid2 = parseFloat(mid2Input.value) || 0;
+            const assignment = parseFloat(asmInput.value) || 0;
+
+            const aggregateCell = row.querySelector('.aggregate-cell');
+            const mid1ScaledCell = row.querySelector('.mid-1-scaled');
+            const mid2ScaledCell = row.querySelector('.mid-2-scaled');
+
+            const t1 = Math.round(mid1 / 30 * 20);
+            const t2 = Math.round(mid2 / 30 * 20);
+
+            mid1ScaledCell.textContent = t1;
+            mid2ScaledCell.textContent = t2;
+
+            const aggregate = ((t1 + t2) / 2) + assignment;
+
+            aggregateCell.textContent = Math.round(aggregate * 100) / 100;
+            updateStyling(row);
+        }
+
+        function validateAllMarks() {
+            let hasErrors = false;
+            const errors = [];
+
+            rows.forEach((row, idx) => {
+                const mid1Input = row.querySelector('input[name="mid_1"]');
+                const mid2Input = row.querySelector('input[name="mid_2"]');
+                const asmInput = row.querySelector('input[name="assignment"]');
+                const pinInput = row.querySelector('input[name="pin"]');
+
+                if (mid1Input && mid1Input.value !== "") {
+                    const m1 = parseFloat(mid1Input.value);
+                    if (isNaN(m1) || m1 < 0 || m1 > 30) {
+                        hasErrors = true;
+                        errors.push(`Row ${idx + 1} (${pinInput.value}): Mid-I must be between 0 and 30`);
+                        mid1Input.classList.add('mark-low');
+                    }
+                }
+
+                if (mid2Input && mid2Input.value !== "") {
+                    const m2 = parseFloat(mid2Input.value);
+                    if (isNaN(m2) || m2 < 0 || m2 > 30) {
+                        hasErrors = true;
+                        errors.push(`Row ${idx + 1} (${pinInput.value}): Mid-II must be between 0 and 30`);
+                        mid2Input.classList.add('mark-low');
+                    }
+                }
+
+                if (asmInput && asmInput.value !== "") {
+                    const asm = parseFloat(asmInput.value);
+                    if (isNaN(asm) || asm < 0 || asm > 10) {
+                        hasErrors = true;
+                        errors.push(`Row ${idx + 1} (${pinInput.value}): Assignment must be between 0 and 10`);
+                        asmInput.classList.add('mark-low');
+                    }
+                }
+            });
+
+            if (hasErrors) {
+                alert("Please enter correct marks.\n\n" + errors.join("\n"));
+            }
+
+            return !hasErrors;
+        }
+
+        // Initial styling - calculate aggregates and apply styling
+        rows.forEach(row => {
+            if (row.querySelector('input[name="mid_1"]')) {
+                calculateRowAggregate(row);
+            }
+        });
+
+        // Ensure all rows are visible initially
+        rows.forEach(row => {
+            row.style.display = '';
+        });
+
+        if (filterBtn) {
+            filterBtn.addEventListener('click', function () {
+                lowFilterActive = !lowFilterActive;
+                this.textContent = lowFilterActive ? 'Show All Marks' : 'Show Low Marks Only';
+                this.style.background = lowFilterActive ? 'var(--accent-crimson)' : 'transparent';
+                this.style.color = lowFilterActive ? '#ffffff' : 'var(--text-primary)';
+                
+                // Apply visibility to all rows based on filter state
+                rows.forEach(row => {
+                    updateRowVisibility(row);
+                });
+            });
+        }
+
+        tableBody.addEventListener('input', function (e) {
+            if (e.target.classList.contains('premium-input')) {
+                const row = e.target.closest('tr');
+                calculateRowAggregate(row);
+            }
+        });
+
+        // Form submission validation
+        marksForm.addEventListener('submit', function (e) {
+            if (!validateAllMarks()) {
+                e.preventDefault();
+            }
+        });
+    });
+</script>
+{% endblock %}
